@@ -2,7 +2,7 @@
 
 A private money tracker for Android, made for India. It reads your bank SMS messages, finds the payments in them and shows where your money goes. Everything stays on your phone: the app has **no internet permission**, so Android itself stops it from going online.
 
-Current version: **2.0** · Android 8.0 or newer
+Current version: **2.1** · Android 8.0 or newer
 
 ## Download
 
@@ -75,7 +75,7 @@ Choose a signing password, then build with a version code and version name:
 
 ```bash
 echo 'KEY_PASS=choose-a-password' > signing.env
-./build.sh 2 2.0
+./build.sh 3 2.1
 ```
 
 The APKs are written to `out/my-finance-full.apk` and `out/my-finance-nosms.apk`.

@@ -33,6 +33,12 @@ const T=[
 ['VM-HDFCBK','Rs.5000.00 debited from HDFC Bank A/c XX1234 on 01-12-26 to VPA zerodhabroking@hdfcbank (Zerodha Broking Ltd). UPI Ref 633511119999','tx','out',5000,/zerodha/i,'invest','1234'],
 ['VM-ICICIB','Dear Customer, refund of Rs 649.00 from MYNTRA has been credited to your ICICI Bank Credit Card XX7004 on 01-DEC-26','tx','in',649,/myntra/i,'refund','7004'],
 ['VM-HDFCBK','Rs.12,400.00 debited from a/c **1234 on 01-12-26 to VPA cred.club@axisb (UPI Ref No 633500009999)','tx','out',12400,/cred/i,'transfer','1234'],
+['VM-UNIONB-S','A/c *1111 Credited for Rs:11700.00 on 05-12-2026 15:05:59 by Mob Bk ref no 892600000001 Avl Bal Rs:13828.73.Never Share OTP/PIN/CVV-Union Bank of India','tx','in',11700,/^Money received$/,'income','1111',13828.73],
+['VM-UNIONB-S','Union Bank of India A/c*1111 Dr Rs50000.00 on 26-12-26 11:40 by MB TO:320000000 RAMESH KUMAR, Bal Rs856.11 Not U?Call 18002333/SMS BLOCK 1111 to 8800000000','tx','out',50000,/^Ramesh Kumar$/,'people','1111',856.11],
+['VM-UNIONB-S','Union Bank of India A/c*1111 Dr Rs500.00 on 26-12-26 11:40 by MB TO:320000000, Bal Rs856.11 Not U?Call 18002333','tx','out',500,/^Transfer to 0000$/,'other','1111',856.11],
+['VM-IDBIBK-S','IDBI Bank Acct XX222 debited for Rs 100.00 on 25-Dec-26; Bal Rs 94273.33 A R PATIL credited. UPI:299600000001. To Block UPI send SMS UPIBLOCK <Mob. No> to 07700000000  or call 18002094324-IDBI Bank','tx','out',100,/^A R Patil$/,'people','222',94273.33],
+['XX-UNKNWN','IDBI Bank Acct XX222 debited for Rs 1,250.50 on 25-Dec-26; Bal Rs 94,273.33 SWIGGY credited. UPI:299600000002.-IDBI Bank','tx','out',1250.5,/^Swiggy$/,'food','222',94273.33],
+['VM-IDBIBK-S','Dear Customer, Acct XX222 is credited with Rs 2000.00 on 29-Nov-26 from SUNITA RAO UPI:823500000001 Avl Bal Rs 2313.64-IDBI Bank','tx','in',2000,/^Sunita Rao$/,'income','222',2313.64],
 // bills
 ['VM-SBICRD','E-statement of SBI Credit Card ending XX78 dated 28/11/26 has been mailed. Total Amt Due Rs 8,765.00, Min Amt Due Rs 438. Payable by 18/12/26. Due date 18/12/26','bill',null,8765],
 ['VM-HDFCBK','Dear Customer, Rs.649.00 will be debited from your HDFC Bank A/c XX1234 on 05-12-26 towards NETFLIX for UPI Mandate','bill',null,649],

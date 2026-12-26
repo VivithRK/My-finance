@@ -6,7 +6,7 @@ function num(s) { return parseFloat(String(s).replace(/,/g, '')); }
 function hash(s) { var a = 5381, b = 52711; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 ^ c) >>> 0; } return a.toString(36) + b.toString(36); }
 
 var BANKS = [[/HDFC/, 'HDFC Bank'], [/ICICI/, 'ICICI Bank'], [/KOTAK|KTKBNK811|KMBL/, 'Kotak'], [/KTKBNK|KARBNK|KBLBNK|KBLSMS/, 'Karnataka Bank'], [/SBICRD|SBICARD/, 'SBI Card'], [/SBI/, 'SBI'], [/AXIS/, 'Axis Bank'], [/CANBNK|CANARA/, 'Canara Bank'], [/UNIONB|UBOI/, 'Union Bank'], [/BOB/, 'Bank of Baroda'], [/BOIIND|BOIBNK/, 'Bank of India'], [/PNB/, 'PNB'], [/IDFC/, 'IDFC FIRST'], [/INDUS/, 'IndusInd'], [/YESB/, 'Yes Bank'], [/FEDB|FEDFIB|FEDERAL/, 'Federal Bank'], [/IDBI/, 'IDBI'], [/INDBNK/, 'Indian Bank'], [/IOB/, 'IOB'], [/AUBANK|AUBNK/, 'AU Bank'], [/RBL/, 'RBL'], [/CENTBK|CBOI/, 'Central Bank'], [/UCOB/, 'UCO Bank'], [/MAHABK/, 'Bank of Maharashtra'], [/KVGB|KVGBNK/, 'KVG Bank'], [/IPPB|INDPOS/, 'India Post Bank'], [/PAYTM|IPAYTM/, 'Paytm'], [/PHONPE|PHONEPE/, 'PhonePe'], [/AMZN|AMAZON|APAY/, 'Amazon Pay'], [/ONECRD|ONECARD/, 'OneCard'], [/AMEX/, 'Amex'], [/HSBC/, 'HSBC'], [/SCBANK|STANCH/, 'Standard Chartered'], [/JUPITR/, 'Jupiter'], [/SLICE/, 'slice'], [/BANDHN/, 'Bandhan'], [/DBS/, 'DBS'], [/AIRBNK|AIRTELBANK/, 'Airtel Bank']];
-var BODYBANK = [[/hdfc bank/i, 'HDFC Bank'], [/icici bank/i, 'ICICI Bank'], [/kotak/i, 'Kotak'], [/karnataka bank/i, 'Karnataka Bank'], [/sbi card|sbi credit card/i, 'SBI Card'], [/\bsbi\b|state bank/i, 'SBI'], [/axis bank/i, 'Axis Bank'], [/canara/i, 'Canara Bank'], [/union bank/i, 'Union Bank'], [/bank of baroda|-\s*bob\b/i, 'Bank of Baroda'], [/punjab national|\bpnb\b/i, 'PNB'], [/idfc/i, 'IDFC FIRST'], [/indusind/i, 'IndusInd'], [/federal bank/i, 'Federal Bank'], [/yes bank/i, 'Yes Bank']];
+var BODYBANK = [[/hdfc bank/i, 'HDFC Bank'], [/icici bank/i, 'ICICI Bank'], [/kotak/i, 'Kotak'], [/karnataka bank/i, 'Karnataka Bank'], [/sbi card|sbi credit card/i, 'SBI Card'], [/\bsbi\b|state bank/i, 'SBI'], [/axis bank/i, 'Axis Bank'], [/canara/i, 'Canara Bank'], [/union bank/i, 'Union Bank'], [/bank of baroda|-\s*bob\b/i, 'Bank of Baroda'], [/punjab national|\bpnb\b/i, 'PNB'], [/idfc/i, 'IDFC FIRST'], [/indusind/i, 'IndusInd'], [/federal bank/i, 'Federal Bank'], [/yes bank/i, 'Yes Bank'], [/idbi bank/i, 'IDBI'], [/indian bank/i, 'Indian Bank'], [/bank of india/i, 'Bank of India']];
 function bankOf(sender, body) {
   var s = String(sender || '').toUpperCase().replace(/^[A-Z]{2}-/, '').replace(/-[A-Z]$/, ''), i;
   for (i = 0; i < BANKS.length; i++) if (BANKS[i][0].test(s)) return BANKS[i][1];
@@ -50,7 +50,7 @@ function categorise(merchant, body, dir, mode) {
   if (/\bsip\b|mutual fund|nps contribution/i.test(body)) return 'invest';
   if (/towards .{0,20}(?:charges|fee)\b|charges of/i.test(body)) return 'fees';
   if (/\bemi\b/i.test(body) && !/convert/i.test(body)) return 'emi';
-  if (mode === 'UPI' && looksLikePerson(m)) return 'people';
+  if ((mode === 'UPI' || mode === 'IMPS' || mode === 'NEFT' || /\bby m(?:b|ob bk)\b/i.test(body)) && looksLikePerson(m)) return 'people';
   return 'other';
 }
 function looksLikePerson(m) {
@@ -84,6 +84,8 @@ function merchantOf(body, dir, mode) {
   var N = '([^\\n;|]{2,60}?)';
   var r;
   if (dir === 'out') r = [
+    ';\\s*bal(?:ance)?\\.?\\s*(?:rs\\.?|inr)\\s*:?\\s*[\\d,]+(?:\\.\\d{1,2})?\\s+([^;]{2,45}?)\\s+credited\\b', /* IDBI: "; Bal Rs 1.00 NAME credited" */
+    '\\bby\\s+mb\\s+to\\s*:\\s*\\d*\\s*([^,\\d\\s][^,\\n]{1,44}?)\\s*,\\s*bal', /* Union Bank: "by MB TO:320000000 NAME, Bal" */
     ';\\s*([^;]{2,45}?)\\s+credited\\b',
     '\\bto\\s+(?:vpa\\s+)?([\\w.\\-]+@[\\w.\\-]+\\s*\\([^)]+\\))',
     '(?:info|remarks?|desc)\\s*[:\\-]\\s*(?:upi|imps|neft|pos|ecom|nach|ach|ib)[\\/*\\- ]+(?:p2[am][\\/*\\-])?(?:\\d{6,}[\\/*\\- ]+)?([^\\/\\n.;*]{3,40})',
@@ -103,10 +105,11 @@ function merchantOf(body, dir, mode) {
     '\\bneft\\s*(?:cr)?[\\-\\/ ][a-z]{4}0\\w{6}[\\-\\/ ]([^\\-\\/\\n]{3,40})',
     '\\b(?:transfer|trf|received|deposit)\\s+(?:from|by)\\s+(?!your|a\\/c)' + N + END,
     '\\bfrom\\s+(?!your|a\\/c|acct|account|\\d)' + N + END,
-    '\\bby\\s+(?!rs|inr|a\\/c|upi|neft|imps|transfer|cash|\\d)' + N + END,
+    '\\bby\\s+(?!rs|inr|mob\\s*bk|mb\\b|a\\/c|upi|neft|imps|transfer|cash|\\d)' + N + END,
     '\\b(?:for|towards)\\s+(?!rs|inr|a\\/c|your|txn|not|more|any|upi)' + N + END
   ];
   var m = firstMatch(body, r);
+  if (!m && dir === 'out') { var toNo = body.match(/\bby\s+mb\s+to\s*:\s*(\d{6,})/i); if (toNo) m = 'Transfer to ' + toNo[1].slice(-4); }
   if (!m && mode === 'ATM') m = 'ATM withdrawal';
   return m;
 }
