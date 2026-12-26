@@ -1,0 +1,12 @@
+# Signing key and password: never commit these
+*.keystore
+*.jks
+signing.env
+
+# Build and test output
+out/
+out_*.png
+out_*.pdf
+fonts/
+node_modules/
+__pycache__/
