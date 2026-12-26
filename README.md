@@ -90,3 +90,7 @@ node test/speed.js         # Speed with 20,000 messages
 ```
 
 `test/ui.py` drives the interface with [Playwright for Python](https://playwright.dev/python/). Change the `file:///` path in it to where your copy of `app/assets/index.html` is before running it.
+
+## License
+
+[MIT](LICENSE). The bundled Manrope font (SIL Open Font License) and Lucide icons (ISC License) keep their own licenses.
